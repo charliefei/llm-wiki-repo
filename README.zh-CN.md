@@ -88,6 +88,310 @@ llm-wiki-repo/
 
 ---
 
+## 上手指南（新手向）
+
+> 这一节为**不需要懂底层细节、只想用这套工具维护一份知识库**的人写。如果你的角色是「研究员 / 写作者 / PM」，从这里开始读。下方的 [使用指南](#使用指南) 是面向工程师的命令级参考——读完本节再去那里查命令即可。
+
+### 心智模型：把 wiki 当成一座研究小图书馆
+
+理解四个目录的角色，就理解了 80% 的工作流：
+
+| 仓库目录 | 类比 | 你和 agent 的关系 |
+|---------|------|-----------------|
+| `inbox/` | 收件箱 / 桌面材料堆 | **你**随时往里扔东西（论文、URL、笔记、PDF） |
+| `raw/` | 书架 / 档案柜（不可修改） | **agent** 把 inbox 的材料规范化后归档进来 |
+| `wiki/` | 你自己的研究笔记本 | **agent** 持续编写和修订；你一般只读 |
+| `wikis.json` | 图书馆总目录卡片 | 跟踪整个 hub 里有几本「笔记本」（topic） |
+
+**关键认知**：你 90% 的时间只做两件事——**往 `inbox/` 里扔新材料**、**向 agent 提问**。`raw/` 和 `wiki/` 是 agent 的工作区，原则上你不亲手改。
+
+### 10 分钟上手三步走
+
+#### 步骤 1：确认环境正常（约 1 分钟）
+
+进入仓库根目录，执行：
+
+```bash
+python scripts/lint.py
+```
+
+看到 `PASS  0 errors, 8 warnings, 0 info` 就成。那 8 条 warning 是已知「预期警告」，**不要去消它们**（详见 [FAQ Q8](#faq)）。
+
+> 看不到 `PASS`？检查三件事：①Python 是否 ≥3.8（`python --version`）；②是否在仓库根目录；③路径是否拼错。Windows 下解释器是 `python`，不是 `python3`。
+
+#### 步骤 2：参观一个「已完成的」示范 topic（约 2 分钟）
+
+打开 [`topics/llm-wiki-paradigm/wiki/_index.md`](topics/llm-wiki-paradigm/wiki/_index.md)。这就是一个**编译完成**的 wiki 长什么样——你建的所有 topic 最终都会长这样。
+
+注意三个特征：
+1. `_index.md` 是首页，列出该 topic 所有 wiki 页面
+2. 每一页都围绕一个明确问题展开
+3. 每条非平凡声明后都有 `[source: …]` 引用
+
+#### 步骤 3：让 agent 答一个 wiki 问题（约 5 分钟）
+
+打开 Claude Code（或任意兼容 [agentskills.io](https://agentskills.io) 的 agent），对它说：
+
+> 「请用 wiki-query 回答：LLM Wiki 这个范式与传统 RAG 最大的差别是什么？」
+
+agent 会读 `topics/llm-wiki-paradigm/wiki/` 下相关页面、给出带引用的回答。**你完全不需要自己读源文档**——这正是这套系统存在的意义。
+
+跑通这三步，系统对你来说就已经可用。下面才是真正的日常工作流。
+
+---
+
+### 四个典型日常场景
+
+> 95% 的时间你都在做这四件事之一。每一项包含：**触发措辞 → agent 会做什么 → 你需要确认什么**。
+
+#### 🟢 场景 A：开一个新的研究主题
+
+**用例**：你打算系统调研「AI agent 评估方法」。
+
+**对 agent 说**：
+
+> 「新建一个 topic，主题是『AI agent 评估方法』，slug 用 `agent-eval`。研究问题：当前评估 LLM agent 的主流方法有哪些？各自的失效模式是什么？」
+
+**agent 会做**：
+1. 创建 `topics/agent-eval/` 整套目录树（`inbox/`、`raw/`、`wiki/`、`inventory/`、`output/`）
+2. 写一份带 thesis、关键变量、可证伪条件的 `README.md`
+3. 初始化 `wiki/_index.md` 占位首页
+4. 在 `wikis.json` 中追加注册项
+5. 创建 `inbox/.placeholder`（**必须**，否则 lint 会抱怨 inbox 空目录）
+6. 跑一次 lint 确认结构
+
+**你需要确认**：
+- ✅ `topics/agent-eval/README.md` 中的「研究问题」准确表达了你的意图（如果没有，请直接手改 README）
+- ✅ `wikis.json` 中新增了 `slug: "agent-eval"` 这一项
+- ✅ `python scripts/lint.py` 仍然 `PASS`
+- ✅ `topics/agent-eval/inbox/.placeholder` 存在
+
+#### 🟢 场景 B：把新材料加入 wiki
+
+**用例**：你下载了一篇关于 agent 评估的论文,想把它的结论沉淀进 wiki。
+
+**第 1 步**：把材料丢进 inbox。任意形式都可以：
+
+```bash
+# PDF 文件
+cp ~/Downloads/agent-eval-survey-2026.pdf topics/agent-eval/inbox/
+
+# 纯文本笔记（直接编辑器写就行）
+echo "我读了 ICLR 2026 的 X 论文，发现 ..." > topics/agent-eval/inbox/my-notes.md
+
+# 只有一个 URL — 用文本文件保存即可
+echo "https://arxiv.org/abs/2605.18490" > topics/agent-eval/inbox/url-2605-18490.txt
+```
+
+**第 2 步**：对 agent 说：
+
+> 「用 wiki-ingest 处理 `topics/agent-eval/inbox/` 里所有新材料」
+
+**agent 会做**：
+1. 把每个 inbox 文件**规范化**为 Markdown 并归档到 `raw/<NN>-<slug>.md`
+2. 在 `inventory/source-manifest.json` 中追加元数据
+3. **判断**新声明应该写进哪几个 wiki 页面（或排队建新页面）
+4. 在相应 wiki 页面**追加**带引用的声明
+5. **清空** inbox 中已处理的文件（保留 `.placeholder`）
+6. 在受影响页面跑一次 lint
+
+**你需要确认**：
+- ✅ `inbox/` 已清空（除 `.placeholder`）
+- ✅ `raw/` 多了对应的 `.md` 文件
+- ✅ 某些 wiki 页面内容有所增长，新增声明都带引用
+
+> 💡 **争议话题特别提示**：若新材料触及有争议的主题（例如某种方法的优劣），明确告诉 agent：「请同时在 wiki 里呈现反方证据」。否则 wiki 容易形成确认偏差——这条规则在 [AGENTS.md](AGENTS.md) 中是强制要求。
+
+#### 🟢 场景 C：从 wiki 中找答案
+
+**用例**：你想知道之前调研过的某件事。
+
+**对 agent 说**：
+
+> 「wiki 里关于『LLM-as-judge 的可靠性』是怎么说的？」
+
+或更明确地：
+
+> 「用 wiki-query 回答：LLM-as-judge 主要的可靠性问题有哪些？」
+
+**agent 会做**：
+1. 从该 topic 的 `_index.md` 出发找到候选页面
+2. 顺着 `[[wikilink]]` 跳转聚合
+3. 给出**带引用**的回答（引用形如 `[wiki: <page>]` 或 `[source: raw/...]`）
+4. **仅当** wiki 中已记录缺口时，才下钻到 `raw/`
+5. 若答案过程暴露了新缺口，**自动排队**一个 `wiki-update` 任务
+
+**你需要确认**：
+- ✅ agent 给的每条结论都附带引用（不带引用的结论要警惕）
+- ✅ 若 agent 说「wiki 中没有这部分内容」——这是正常信号，意味着你该用 `wiki-ingest` 加新材料了
+
+#### 🟢 场景 D：检查 wiki 健康状态
+
+| 工具 | 检查层次 | 速度 | 何时做 |
+|------|---------|------|--------|
+| `lint.py` | **结构**：断链、orphan 页面、引用格式 | 秒级 | 每次 commit 前 |
+| `wiki-audit` | **语义**：每条声明都能追到 raw 源 | 分钟级 | 月度 / 发布前 |
+
+**结构性检查**（秒级、每次 commit 前必做）：
+
+```bash
+python scripts/lint.py
+python scripts/validate-skills.py
+```
+
+**语义性检查**（分钟级、月度或发布前做一次）：
+
+> 「请对 `topics/agent-eval/` 跑一次 wiki-audit」
+
+---
+
+### 周期性维护清单
+
+| 频率 | 做什么 | 用什么 |
+|------|--------|--------|
+| **每次 commit 之前** | 结构 lint + skill 校验 | `python scripts/lint.py && python scripts/validate-skills.py` |
+| **每周一次** | 检查 inbox 有无遗留 | 查看各 topic 的 `inbox/`，超过 7 天的文件要么处理要么删除 |
+| **新增材料堆积后** | 反方扫描 | 对 agent 说：「请扫一遍 raw/ 里有没有反方证据被遗漏」 |
+| **每月一次** | 校准 `wikis.json` 的 `stats` 字段 | 手数 `raw/` 和 `wiki/` 文件数后更新（**不会自动同步**） |
+| **每季度一次** | 对生产 topic 跑 `wiki-audit` | 让 agent 验证每条声明仍可追溯到 raw 源 |
+
+---
+
+### 与 agent 对话的措辞模板
+
+agent 能否正确触发对应 skill，跟措辞密切相关。下面是经过验证的句式：
+
+| 你想做的事 | 推荐措辞 |
+|-----------|---------|
+| 建新 topic | 「**新建一个 topic**，主题是 X，slug 用 Y，研究问题是 Z」 |
+| 加新材料 | 「**用 wiki-ingest 处理** `topics/<slug>/inbox/` 里的材料」 |
+| 找答案 | 「**wiki 里**关于 X 是怎么说的？」 或 「**用 wiki-query** 回答：X」 |
+| 改页面 | 「**用 wiki-update** 修复 `wiki/<page>.md` 中的 <issue>」 |
+| 健康检查 | 「**跑一次 wiki-lint**」 或终端直接 `python scripts/lint.py` |
+| 引用审计 | 「**对 `<topic>` 跑一次 wiki-audit**」 |
+
+**反面例子**：避免模糊的「帮我整理一下知识库」——agent 不知道你要的是 `wiki-init` 还是 `wiki-update` 还是 `wiki-ingest`。**永远指明动词**。
+
+---
+
+### 何时手动改，何时让 agent 改？
+
+| 操作 | 推荐方式 | 原因 |
+|------|---------|------|
+| 加新 topic 的 README 与 `_index.md` | **让 agent 做** | 涉及 `wikis.json` 注册、目录结构、模板填充——手动易漏 |
+| 摄取一篇新论文 | **让 agent 做** | 规范化、归档命名、跨页面分发——agent 更稳 |
+| 改一个错别字 | **手动改** | 性价比最高 |
+| 重写或大改一整页 wiki | **让 agent 做** | 涉及引用、wikilink 重连——手动易漏 |
+| 改 `wikis.json` 的 `stats` 字段 | **手动改** | 单纯数值 |
+| 改 `AGENTS.md` 或 `CLAUDE.md` | **手动改** | 这是给 agent 看的规约，需要你斟酌字句 |
+
+> 手动改 wiki 页面之后**务必**跑 `python scripts/lint.py`。  
+> 切记：手写 `[source: this wiki, ...]` 这种**自引用**形式会被 lint 拒绝。若想表达「这是 wiki 综合」或「这是已知缺口」，请用引用块 `> **Known gap (YYYY-MM-DD):** ...` 代替（YYYY-MM-DD 用今天的日期）。
+
+---
+
+### <a id="faq"></a>常见问题排查（FAQ）
+
+<details>
+<summary><b>Q1：手动改了一个 wiki 页面，会有什么后果？</b></summary>
+
+可以改，但**不推荐**。改完务必 `python scripts/lint.py`。常见踩坑：
+- 写了引用但 raw 文件不存在 → `MISSING_RAW`
+- 写了 `[[wikilink]]` 但目标页面不存在 → `BROKEN_WIKILINK`
+- 写了 `[source: this wiki, ...]` 这种自引用形式 → **被 lint 拒绝**；改成 `> **Known gap (YYYY-MM-DD):** ...` 引用块
+
+</details>
+
+<details>
+<summary><b>Q2：lint 报 <code>INBOX_STALE</code> 怎么办？</b></summary>
+
+inbox 里有文件超过 7 天没处理。要么用 `wiki-ingest` 摄取，要么直接删除。`inbox/` 不是停车场。
+
+</details>
+
+<details>
+<summary><b>Q3：lint 报 <code>UNREGISTERED_TOPIC</code> 怎么办？</b></summary>
+
+磁盘上有 `topics/<slug>/` 目录，但 `wikis.json` 中没注册。在 `wikis.json` 的 `wikis` 数组里追加该 slug 的注册项。最简单的做法：复制一个已有条目，改 `slug` 和 `title` 即可。
+
+</details>
+
+<details>
+<summary><b>Q4：lint 报 <code>REGISTERED_BUT_MISSING</code> 怎么办？</b></summary>
+
+`wikis.json` 中注册了一个 slug，但磁盘上没有对应的 `topics/<slug>/` 目录。两种处理：①补创建目录（让 agent 跑 `wiki-init`）；②从 `wikis.json` 中删除该项。
+
+</details>
+
+<details>
+<summary><b>Q5：<code>wikis.json</code> 中的 stats 数字看上去不对？</b></summary>
+
+`stats` 字段（`raw_sources`、`wiki_pages`、`verified_claims`、`refuted_claims`）是**手动维护**的——它不会自动跟着 `raw/` 和 `wiki/` 同步。新增 / 删除材料后请记得手动更新数字（这条规则之前在 `flash-attention` topic 上踩过坑）。
+
+</details>
+
+<details>
+<summary><b>Q6：agent 说「读不到 raw/xxx.md」？</b></summary>
+
+很可能是 raw 文件名拼错了，或被 `wiki-ingest` 重命名了（agent 会按 `<NN>-<slug>.md` 规范重命名）。让 agent 执行 `ls topics/<slug>/raw/` 看一下实际文件名。
+
+</details>
+
+<details>
+<summary><b>Q7：要从头搭一个新仓库，怎么把这套架子搬过去？</b></summary>
+
+复制以下文件到新仓库根目录：
+
+- `AGENTS.md`（核心规约）
+- `CLAUDE.md`（如果你用 Claude Code）
+- `scripts/lint.py` + `scripts/validate-skills.py` + `scripts/README.md`
+- `.claude/skills/wiki-*/`（六个 skill 目录）
+
+再写一个空的 `wikis.json`：
+
+```json
+{
+  "hub": ".",
+  "schema_version": 1,
+  "wikis": []
+}
+```
+
+然后对 agent 说：「新建第一个 topic，主题是 X」——它会从这里接管。
+
+</details>
+
+<details>
+<summary><b>Q8：每次跑 lint 都看到那 8 条 warning，要消吗？</b></summary>
+
+**不要消**。那 8 条是已知「预期警告」——把非正式评注写进了 `[source: ...]` 括号里（例如 `[source: project READMEs, surveyed 2026-06-10]`）。这是有意保留的写法。
+
+判断标准：若新出现的 warning **数量超过 8 条**，说明真的出现了回归，要修；若仍是 8 条，就不要碰。
+
+</details>
+
+<details>
+<summary><b>Q9：我不用 Claude Code，可以用别的 agent 跑这套吗？</b></summary>
+
+可以。`AGENTS.md` 是 agent 中立的规约；`.claude/skills/wiki-*/SKILL.md` 遵循 [agentskills.io 开放标准](https://agentskills.io/specification)。OpenAI Codex、OpenCode、Goose、Cursor 等 30+ 工具都可以读取。详见下方 [兼容性](#兼容性) 一节。
+
+</details>
+
+<details>
+<summary><b>Q10：能不能让 agent 自动定时维护 wiki？</b></summary>
+
+可以，但目前需要你显式触发——本仓库不内置定时任务。可行的做法：
+- 在 CI（如 GitHub Actions）里跑 `python scripts/lint.py --json`，失败时阻断 PR
+- 用你 agent 客户端自带的「定时执行」功能（如 Claude Code 的 `/loop` 命令）触发 `wiki-audit`
+
+</details>
+
+---
+
+读到这里，你已经掌握 95% 的日常工作流。剩下的 5% 进阶用法（lint 错误码全集、CLI 标志、agentskills.io frontmatter 字段……）见下方的 [使用指南](#使用指南) 和 [CLI 参考](#cli-参考)。
+
+---
+
 ## 使用指南
 
 本节按生命周期中的每一个操作给出**确切命令与预期输出**，相当于本 wiki 的**操作员手册**。

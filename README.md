@@ -87,6 +87,310 @@ llm-wiki-repo/
 
 ---
 
+## Onboarding guide (for newcomers)
+
+> This section is for people who **don't need to understand the internals — they just want to use this thing to maintain a knowledge base**. If your role is "researcher / writer / PM", start here. The [Usage guide](#usage-guide) below is the command-level reference for engineers — read this section first, look there for commands.
+
+### Mental model: treat the wiki as a small research library
+
+Get the four directories straight and you've got 80% of the workflow:
+
+| Directory | Analogy | You and the agent |
+|---|---|---|
+| `inbox/` | Inbox / desk pile | **You** drop things here (papers, URLs, notes, PDFs) |
+| `raw/` | Bookshelf / archive cabinet (immutable) | **The agent** canonicalises inbox items into here |
+| `wiki/` | Your research notebook | **The agent** continuously writes and revises; you mostly just read |
+| `wikis.json` | Library catalogue card | Tracks how many "notebooks" (topics) live in the hub |
+
+**Key realisation**: 90% of the time you're doing one of two things — **dropping files into `inbox/`**, or **asking the agent a question**. `raw/` and `wiki/` are the agent's workbench; you generally don't touch them by hand.
+
+### 10-minute first run
+
+#### Step 1: confirm the environment (~1 min)
+
+From the repo root:
+
+```bash
+python scripts/lint.py
+```
+
+Look for `PASS  0 errors, 8 warnings, 0 info`. Those 8 warnings are known "expected" warnings — **don't try to fix them** (see [FAQ Q8](#faq) below).
+
+> Not seeing `PASS`? Check three things: ① Python ≥3.8 (`python --version`); ② you're in the repo root; ③ path spelled correctly. On Windows the interpreter is `python`, not `python3`.
+
+#### Step 2: tour a finished example topic (~2 min)
+
+Open [`topics/llm-wiki-paradigm/wiki/_index.md`](topics/llm-wiki-paradigm/wiki/_index.md). This is what a **compiled** wiki looks like — every topic you build will eventually look like this.
+
+Notice three things:
+1. `_index.md` is the home page and lists every wiki page in the topic
+2. Each page is organised around one specific question
+3. Every non-trivial claim has a `[source: …]` citation
+
+#### Step 3: ask the agent a wiki question (~5 min)
+
+Open Claude Code (or any [agentskills.io](https://agentskills.io)-compatible agent) and say:
+
+> "Use wiki-query to answer: what's the biggest difference between the LLM Wiki paradigm and traditional RAG?"
+
+The agent reads the relevant pages under `topics/llm-wiki-paradigm/wiki/` and answers with citations. **You don't need to read any source document yourself** — that's the entire point of the system.
+
+If you got through those three steps, the system works for you. The real workflow is below.
+
+---
+
+### Four typical daily scenarios
+
+> 95% of the time you're doing one of these four things. Each lists: **what to say to the agent → what the agent will do → what you need to verify**.
+
+#### 🟢 Scenario A: open a new research topic
+
+**Use case**: you want to systematically research "AI agent evaluation methods".
+
+**Tell the agent**:
+
+> "Create a new topic on 'AI agent evaluation methods', slug `agent-eval`. Research question: what are the mainstream methods for evaluating LLM agents today, and what are their failure modes?"
+
+**What the agent does**:
+1. Creates the full `topics/agent-eval/` directory tree (`inbox/`, `raw/`, `wiki/`, `inventory/`, `output/`)
+2. Writes a `README.md` with thesis, key variables, falsification criteria
+3. Scaffolds `wiki/_index.md` as a placeholder home page
+4. Adds the topic to `wikis.json`
+5. Creates `inbox/.placeholder` (**required**, otherwise lint complains about an empty inbox)
+6. Runs lint to confirm
+
+**What you verify**:
+- ✅ `topics/agent-eval/README.md` accurately captures the research question (if not, edit the README directly)
+- ✅ `wikis.json` has a new entry with `slug: "agent-eval"`
+- ✅ `python scripts/lint.py` still says `PASS`
+- ✅ `topics/agent-eval/inbox/.placeholder` exists
+
+#### 🟢 Scenario B: add a new source to the wiki
+
+**Use case**: you've downloaded a paper on agent evaluation and want its findings folded into the wiki.
+
+**Step 1**: drop the source into the inbox. Any form works:
+
+```bash
+# PDF
+cp ~/Downloads/agent-eval-survey-2026.pdf topics/agent-eval/inbox/
+
+# Plain-text notes (just write them)
+echo "Read X paper from ICLR 2026, found ..." > topics/agent-eval/inbox/my-notes.md
+
+# Just a URL — save it as a text file
+echo "https://arxiv.org/abs/2605.18490" > topics/agent-eval/inbox/url-2605-18490.txt
+```
+
+**Step 2**: tell the agent:
+
+> "Use wiki-ingest to process everything in `topics/agent-eval/inbox/`"
+
+**What the agent does**:
+1. Canonicalises each inbox file into Markdown and archives it to `raw/<NN>-<slug>.md`
+2. Appends metadata to `inventory/source-manifest.json`
+3. Decides which existing wiki pages the new claims belong to (or queues a new page)
+4. Appends cited claims to those pages
+5. Empties the inbox of processed files (keeps `.placeholder`)
+6. Runs lint on the affected pages
+
+**What you verify**:
+- ✅ `inbox/` is empty (except `.placeholder`)
+- ✅ `raw/` has new `.md` files
+- ✅ Some wiki pages have grown, and every new claim has a citation
+
+> 💡 **Contested-topic tip**: if the new source touches a contested topic (e.g. the merits of some method), explicitly tell the agent "also surface any counter-evidence in the wiki". Otherwise the wiki easily develops confirmation bias — this is a hard requirement in [AGENTS.md](AGENTS.md).
+
+#### 🟢 Scenario C: find an answer in the wiki
+
+**Use case**: you want to know something you researched before.
+
+**Tell the agent**:
+
+> "What does the wiki say about the reliability of LLM-as-judge?"
+
+Or more explicitly:
+
+> "Use wiki-query to answer: what are the main reliability problems with LLM-as-judge?"
+
+**What the agent does**:
+1. Starts from the topic's `_index.md` to find candidate pages
+2. Follows `[[wikilinks]]` to aggregate context
+3. Answers with **citations** (formatted as `[wiki: <page>]` or `[source: raw/...]`)
+4. Only descends into `raw/` **if** the wiki has a documented gap
+5. **Auto-queues** a `wiki-update` task if the answer exposes a new gap
+
+**What you verify**:
+- ✅ Every conclusion the agent gives has a citation (be suspicious of any that doesn't)
+- ✅ If the agent says "the wiki doesn't cover this" — that's a normal signal, meaning you should now use `wiki-ingest` to add material
+
+#### 🟢 Scenario D: check wiki health
+
+| Tool | Layer checked | Speed | When |
+|---|---|---|---|
+| `lint.py` | **Structure**: broken links, orphan pages, citation format | Seconds | Before every commit |
+| `wiki-audit` | **Semantics**: every claim traces to a raw source | Minutes | Monthly / before publishing |
+
+**Structural check** (seconds, mandatory before every commit):
+
+```bash
+python scripts/lint.py
+python scripts/validate-skills.py
+```
+
+**Semantic check** (minutes, monthly or before publishing):
+
+> "Run wiki-audit on `topics/agent-eval/`"
+
+---
+
+### Periodic maintenance checklist
+
+| Cadence | What | How |
+|---|---|---|
+| **Before every commit** | Structural lint + skill validation | `python scripts/lint.py && python scripts/validate-skills.py` |
+| **Weekly** | Check inboxes for stragglers | Look at each topic's `inbox/`; process or delete anything older than 7 days |
+| **After a batch of new sources** | Counter-evidence sweep | Tell the agent: "scan `raw/` for any counter-evidence that didn't make it into the wiki" |
+| **Monthly** | Reconcile `wikis.json` `stats` field | Count `raw/` and `wiki/` files by hand and update the numbers (**does not auto-sync**) |
+| **Quarterly** | `wiki-audit` on production topics | Have the agent verify every claim is still sourced |
+
+---
+
+### Phrasing templates for talking to the agent
+
+Whether the agent correctly triggers the right skill depends a lot on how you phrase the request. Tested patterns:
+
+| What you want | How to say it |
+|---|---|
+| New topic | "**Create a new topic** on X, slug Y, research question Z" |
+| Add new source | "**Use wiki-ingest** to process `topics/<slug>/inbox/`" |
+| Find an answer | "**What does the wiki say** about X?" or "**Use wiki-query** to answer: X" |
+| Patch a page | "**Use wiki-update** to fix `wiki/<page>.md` for <issue>" |
+| Health check | "**Run wiki-lint**", or just run `python scripts/lint.py` in the terminal |
+| Citation audit | "**Run wiki-audit on `<topic>`**" |
+
+**What not to say**: avoid vague requests like "help me clean up my knowledge base" — the agent can't tell if you mean `wiki-init`, `wiki-update`, or `wiki-ingest`. **Always name the verb.**
+
+---
+
+### When to edit by hand vs let the agent do it
+
+| Task | Recommended | Why |
+|---|---|---|
+| New topic's README and `_index.md` | **Let the agent do it** | Touches `wikis.json` registration, directory structure, templates — easy to miss something by hand |
+| Ingest a new paper | **Let the agent do it** | Canonicalisation, file naming, cross-page distribution — agent is more reliable |
+| Fix a typo | **By hand** | Highest ROI |
+| Rewrite or substantially edit a wiki page | **Let the agent do it** | Touches citations and wikilinks — easy to break by hand |
+| Update `wikis.json` `stats` numbers | **By hand** | Pure numeric edit |
+| Edit `AGENTS.md` or `CLAUDE.md` | **By hand** | These are agent-facing specs — you need to pick the words yourself |
+
+> Always run `python scripts/lint.py` after editing a wiki page by hand.  
+> One trap to remember: writing `[source: this wiki, ...]` (a **self-referential** citation) will be rejected by lint. To express "this is a wiki synthesis" or "this is a known gap", use a blockquote `> **Known gap (YYYY-MM-DD):** ...` instead (with today's date).
+
+---
+
+### <a id="faq"></a>FAQ
+
+<details>
+<summary><b>Q1: I edited a wiki page by hand — what could go wrong?</b></summary>
+
+You can, but it's not recommended. After editing, always run `python scripts/lint.py`. Common traps:
+- Wrote a citation but the raw file doesn't exist → `MISSING_RAW`
+- Wrote `[[wikilink]]` but the target page doesn't exist → `BROKEN_WIKILINK`
+- Wrote `[source: this wiki, ...]` (self-referential) → **rejected by lint**; use `> **Known gap (YYYY-MM-DD):** ...` blockquote instead
+
+</details>
+
+<details>
+<summary><b>Q2: lint says <code>INBOX_STALE</code> — what do I do?</b></summary>
+
+A file has sat in `inbox/` for more than 7 days. Either ingest it with `wiki-ingest` or delete it. `inbox/` is not a parking lot.
+
+</details>
+
+<details>
+<summary><b>Q3: lint says <code>UNREGISTERED_TOPIC</code> — what do I do?</b></summary>
+
+There's a `topics/<slug>/` on disk that isn't in `wikis.json`. Add an entry to the `wikis` array. Easiest: copy an existing entry and change the `slug` and `title`.
+
+</details>
+
+<details>
+<summary><b>Q4: lint says <code>REGISTERED_BUT_MISSING</code> — what do I do?</b></summary>
+
+`wikis.json` has a slug registered but there's no `topics/<slug>/` on disk. Either create the directory (let the agent run `wiki-init`) or remove the entry from `wikis.json`.
+
+</details>
+
+<details>
+<summary><b>Q5: <code>wikis.json</code> stats numbers look wrong?</b></summary>
+
+The `stats` fields (`raw_sources`, `wiki_pages`, `verified_claims`, `refuted_claims`) are **hand-maintained** — they don't auto-sync with `raw/` or `wiki/`. Remember to update them after adding or removing sources (this drift bit the `flash-attention` topic before).
+
+</details>
+
+<details>
+<summary><b>Q6: The agent says "can't read raw/xxx.md"?</b></summary>
+
+Probably the filename is misspelled, or `wiki-ingest` renamed it (the agent normalises sources to the `<NN>-<slug>.md` convention). Have the agent run `ls topics/<slug>/raw/` to see the actual filenames.
+
+</details>
+
+<details>
+<summary><b>Q7: How do I bootstrap a brand-new repo from this template?</b></summary>
+
+Copy these into the root of your new repo:
+
+- `AGENTS.md` (the core spec)
+- `CLAUDE.md` (if you're using Claude Code)
+- `scripts/lint.py` + `scripts/validate-skills.py` + `scripts/README.md`
+- `.claude/skills/wiki-*/` (six skill directories)
+
+Add an empty `wikis.json`:
+
+```json
+{
+  "hub": ".",
+  "schema_version": 1,
+  "wikis": []
+}
+```
+
+Then tell the agent "create the first topic on X" — it'll take over from there.
+
+</details>
+
+<details>
+<summary><b>Q8: Every lint run shows 8 warnings — should I clear them?</b></summary>
+
+**Don't.** Those 8 are known "expected" warnings — places where informal commentary was deliberately written inside `[source: ...]` brackets (e.g. `[source: project READMEs, surveyed 2026-06-10]`). They're intentional.
+
+Rule of thumb: if the warning count **exceeds 8**, you've introduced a real regression and should fix it. If it stays at 8, leave them alone.
+
+</details>
+
+<details>
+<summary><b>Q9: I don't use Claude Code — can I run this with another agent?</b></summary>
+
+Yes. `AGENTS.md` is the agent-neutral spec; the `.claude/skills/wiki-*/SKILL.md` files conform to the [agentskills.io open standard](https://agentskills.io/specification). OpenAI Codex, OpenCode, Goose, Cursor, and 30+ other tools can all read them. See [Compatibility](#compatibility) below.
+
+</details>
+
+<details>
+<summary><b>Q10: Can the agent maintain the wiki on a schedule automatically?</b></summary>
+
+Yes, but you have to wire it up — there's no built-in scheduler in this repo. Practical options:
+- Run `python scripts/lint.py --json` in CI (e.g. GitHub Actions) and block PRs on failure
+- Use your agent client's built-in scheduling (e.g. Claude Code's `/loop` command) to trigger `wiki-audit`
+
+</details>
+
+---
+
+That covers 95% of the day-to-day workflow. For the remaining 5% (full lint issue-code list, CLI flags, agentskills.io frontmatter fields…) see the [Usage guide](#usage-guide) and [CLI reference](#cli-reference) below.
+
+---
+
 ## Usage guide
 
 This section walks through every operation in the lifecycle with the exact commands and outputs. It is the **operator's manual** for the wiki.
