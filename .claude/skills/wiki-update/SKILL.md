@@ -41,7 +41,7 @@ Revise a single wiki page.
 
 5. **Re-run lint** on the updated page (`python scripts/lint.py <path-to-page>`).
 
-6. **Update `inventory/page-graph.json`** if cross-links changed materially.
+6. **Update `inventory/source-manifest.json`** if a new raw source was absorbed.
 
 7. **Report.** Tell the user:
    - What changed (diff summary)
