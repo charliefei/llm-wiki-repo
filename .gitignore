@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Obsidian workspace state (per-machine)
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.trash/
+
+# Claude Code: local state (per-machine, not for VCS)
+.claude/ralph-loop.local.md
+.claude/settings.local.json
+*.local.md
+*.local.json
+
+# Build / artifacts
+dist/
+build/
+*.log
+*.tmp
+
+# Environment files
+.env
+.env.local
+.env.*.local

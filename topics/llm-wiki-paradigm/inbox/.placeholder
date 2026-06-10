@@ -1,0 +1,5 @@
+# Inbox
+
+Drop new raw sources here. The `wiki-ingest` skill will canonicalise them into `../raw/` and link them into `../wiki/`.
+
+Do not edit files in this folder manually — agents move files out of inbox atomically.

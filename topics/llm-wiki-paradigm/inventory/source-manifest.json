@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "topic": "llm-wiki-paradigm",
+  "generated_at": "2026-06-10",
+  "sources": [
+    {
+      "id": "00-research-report",
+      "type": "synthesis",
+      "title": "Karpathy LLM Wiki 范式深度调研报告",
+      "file": "raw/00-research-report.md",
+      "ingestion_date": "2026-06-10",
+      "claims_extracted": 17,
+      "language": "zh-CN",
+      "notes": "Master synthesis produced by the deep-research workflow. All other sources in this manifest are referenced from this report."
+    },
+    {
+      "id": "karpathy-tweet-1",
+      "type": "primary-tweet",
+      "title": "Karpathy original LLM Wiki tweet",
+      "url": "https://x.com/karpathy/status/2039805659525644595",
+      "date": "2026-04-02",
+      "tweet_id": "2039805659525644595",
+      "key_quote": "Raw data from a given number of sources is collected, then compiled by an LLM into a .md wiki, then operated on by various CLIs by the LLM to do Q&A and to incrementally enhance the wiki, all viewable in Obsidian.",
+      "verified": true
+    },
+    {
+      "id": "karpathy-tweet-2",
+      "type": "primary-tweet",
+      "title": "Karpathy follow-up: framing as portable idea",
+      "url": "https://x.com/karpathy/status/2040470801506541998",
+      "date": "2026-04-04",
+      "tweet_id": "2040470801506541998",
+      "key_quote": "there is less of a point/need of sharing the specific code/app, you just share the idea.",
+      "verified": true
+    },
+    {
+      "id": "karpathy-gist",
+      "type": "primary-gist",
+      "title": "llm-wiki.md — the canonical idea file",
+      "url": "https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f",
+      "author": "Andrej Karpathy",
+      "key_concepts": ["raw sources", "compiled .md wiki", "Obsidian", "Lint step", "incremental maintenance"],
+      "verified": true
+    },
+    {
+      "id": "arxiv-2605-18490",
+      "type": "primary-paper",
+      "title": "LLM Wiki vs RAG — preregistered empirical study",
+      "url": "https://arxiv.org/html/2605.18490v1",
+      "arxiv_id": "2605.18490v1",
+      "design": {
+        "corpus_papers": 24,
+        "questions": 13,
+        "subtasks": ["T3-mia", "T3-rwd", "T4-cross-domain", "T4-eelgrass"],
+        "preregistered": true
+      },
+      "headline_results": {
+        "wiki_synthesis_advantage": 6.625,
+        "wiki_citation_support_rate": 0.402,
+        "rag_citation_support_rate": 0.189,
+        "wiki_cost_multiplier": 21,
+        "decomp_rag_recovers": 0.88
+      },
+      "verified": true,
+      "refuted_claims": [
+        {
+          "claim": "The study used list_pages/read_page/submit_answer tools",
+          "verdict": "refuted",
+          "votes": "1-confirm, 2-refute"
+        }
+      ]
+    },
+    {
+      "id": "lucasastorian-llmwiki",
+      "type": "implementation",
+      "title": "llmwiki — Next.js + FastAPI + MCP",
+      "url": "https://github.com/lucasastorian/llmwiki",
+      "stack": ["Next.js", "FastAPI", "MCP"],
+      "storage": "filesystem (source of truth) + SQLite FTS5 (rebuildable index)",
+      "mcp_tools": ["guide", "search", "read", "create", "edit", "append", "delete"],
+      "stars_jun_2026": 1100,
+      "verified": true
+    },
+    {
+      "id": "nvk-llm-wiki",
+      "type": "implementation",
+      "title": "llm-wiki — multi-runtime, agent-neutral",
+      "url": "https://github.com/nvk/llm-wiki",
+      "runtimes": ["Claude Code", "OpenAI Codex", "OpenCode", "AGENTS.md", "Pi local"],
+      "multi_agent_modes": {
+        "standard": 5,
+        "deep": 8,
+        "retardmax": 10,
+        "plan": "3-5 paths"
+      },
+      "verified": true
+    },
+    {
+      "id": "kfchou-wiki-skills",
+      "type": "implementation",
+      "title": "wiki-skills — six-skill lifecycle",
+      "url": "https://github.com/kfchou/wiki-skills",
+      "skills": ["wiki-init", "wiki-ingest", "wiki-query", "wiki-lint", "wiki-update", "wiki-audit"],
+      "verified": true
+    },
+    {
+      "id": "ussumant-llm-wiki-compiler",
+      "type": "implementation",
+      "title": "llm-wiki-compiler — Claude Code plugin for project knowledge",
+      "url": "https://github.com/ussumant/llm-wiki-compiler",
+      "distinguishing_focus": "synthesises what the project knows, not what the code does",
+      "refuted_claims": [
+        {
+          "claim": "1183-file benchmark with 89% token reduction and $13 vs $2.60 breakeven",
+          "verdict": "refuted",
+          "votes": "1-confirm, 2-refute"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "nashsu-llm-wiki",
+      "type": "implementation",
+      "title": "llm_wiki — desktop application",
+      "url": "https://github.com/nashsu/llm_wiki",
+      "form_factor": "cross-platform desktop app",
+      "refuted_claims": [
+        {
+          "claim": "three-layer architecture (Raw Sources → Wiki → Schema) with three operations (Ingest, Query, Lint)",
+          "verdict": "refuted",
+          "votes": "1-confirm, 2-refute"
+        }
+      ],
+      "verified": true
+    },
+    {
+      "id": "hacker-news-discussion",
+      "type": "secondary-discussion",
+      "title": "Hacker News discussion thread",
+      "url": "https://news.ycombinator.com/item?id=47640875",
+      "verified": true
+    },
+    {
+      "id": "reddit-obsidian",
+      "type": "secondary-discussion",
+      "title": "Reddit r/ObsidianMD — What's the deal with the hype around Karpathy's LLM Wiki",
+      "url": "https://www.reddit.com/r/ObsidianMD/comments/1sx040s/whats_the_deal_with_the_hype_around_karpathys_llm",
+      "verified": true
+    },
+    {
+      "id": "aimaker-substack",
+      "type": "secondary-blog",
+      "title": "aimaker.substack.com — LLM Wiki + Obsidian + Karpathy",
+      "url": "https://aimaker.substack.com/p/llm-wiki-obsidian-knowledge-base-andrej-karphaty",
+      "verified": true
+    },
+    {
+      "id": "lennonzf-substack",
+      "type": "secondary-blog",
+      "title": "lennonzf.substack.com — Building a knowledge base for myself",
+      "url": "https://lennonzf.substack.com/p/building-a-knowledge-base-for-myself",
+      "verified": true
+    },
+    {
+      "id": "gnu-support-critique",
+      "type": "secondary-critique",
+      "title": "gnu.support — Critique of LLM Wiki Tutorial: Limitations and Production Readiness",
+      "url": "https://gnu.support/articles/lack-of-thinking/Critique-of-LLM-Wiki-Tutorial-Limitations-and-Production-Readiness-124404.html",
+      "key_points": [
+        "hacky collection of scripts",
+        "no standardised I/O format",
+        "no integration with existing knowledge tools",
+        "no security model for private material"
+      ],
+      "verified": true
+    },
+    {
+      "id": "towards-ai",
+      "type": "secondary-blog",
+      "title": "Towards AI — Did Karpathy really kill RAG?",
+      "url": "https://pub.towardsai.net/andrej-karpathy-killed-rag-or-did-he-the-llm-wiki-pattern-7824d876e790",
+      "key_argument": "Wiki is complementary to RAG, not a replacement",
+      "verified": true
+    },
+    {
+      "id": "mindstudio-comparison",
+      "type": "secondary-comparison",
+      "title": "MindStudio — LLM Wiki vs RAG comparison",
+      "url": "https://www.mindstudio.ai/blog/llm-wiki-vs-rag-markdown-knowledge-base-comparison",
+      "verified": true
+    },
+    {
+      "id": "epsilla-article",
+      "type": "secondary-blog",
+      "title": "Epsilla — Karpathy LLM Wiki & Enterprise Semantic Graph",
+      "url": "https://www.epsilla.com/blogs/llm-wiki-kills-rag-karpathy-enterprise-semantic-graph",
+      "verified": true
+    },
+    {
+      "id": "atlan-comparison",
+      "type": "secondary-comparison",
+      "title": "Atlan — LLM Wiki vs RAG knowledge base",
+      "url": "https://atlan.com/know/llm-wiki-vs-rag-knowledge-base",
+      "verified": true
+    },
+    {
+      "id": "sharktime-blog",
+      "type": "secondary-blog",
+      "title": "sharktime.com — LLM Wiki blog",
+      "url": "https://www.sharktime.com/Blog_en_202604_LLM_Wiki.html",
+      "verified": true
+    }
+  ],
+  "stats": {
+    "total_sources": 20,
+    "primary_sources": 4,
+    "implementations": 5,
+    "secondary_sources": 11,
+    "refuted_claims_logged": 3
+  }
+}

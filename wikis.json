@@ -1,0 +1,22 @@
+{
+  "hub": ".",
+  "schema_version": 1,
+  "wikis": [
+    {
+      "slug": "llm-wiki-paradigm",
+      "title": "Karpathy's LLM Wiki Knowledge Base Paradigm",
+      "thesis": "What is Andrej Karpathy's LLM Wiki paradigm, how does it differ from traditional RAG, what does the evidence say, and what implementations exist?",
+      "status": "active",
+      "obsidian_vault": true,
+      "created": "2026-06-10",
+      "owner": "charlie",
+      "tags": ["karpathy", "llm", "knowledge-management", "rag", "obsidian", "agent"],
+      "stats": {
+        "raw_sources": 20,
+        "wiki_pages": 7,
+        "verified_claims": 22,
+        "refuted_claims": 3
+      }
+    }
+  ]
+}

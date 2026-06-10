@@ -1,0 +1,9 @@
+# Raw sources
+
+Canonicalised source documents. **Treat as immutable.** Annotations belong in `../wiki/`.
+
+## Contents
+
+The source manifest for this topic lives at [`../inventory/source-manifest.json`](../inventory/source-manifest.json).
+
+For each source, the file in this folder is a normalised Markdown rendering of the original (URL, PDF, tweet thread, etc.). Source files should be named with a stable slug so links from `../wiki/` don't break when content shifts.
