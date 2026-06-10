@@ -128,7 +128,14 @@ EXPLICIT_SOURCE_RE = re.compile(r"\[source:\s*((?:[^\[\]]|\[[^\]]*\])+?)\s*\]")
 WIKI_REF_RE = re.compile(r"\[wiki:\s*([^\]]+)\]")
 # A markdown link whose target is a path or URL.
 # Excludes image links (![...](...)) and inline code.
-MARKDOWN_LINK_RE = re.compile(r"(?<!\!)\[([^\]]+)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+# The URL part allows an optional ` §<section>` suffix, which is the form
+# AGENTS.md / README document for citing local raw files:
+#   [title](raw/<file>.md §<section>)
+# Without the `§<section>` tolerance, that documented form was silently
+# dropped by the regex and the citation never validated against raw/.
+MARKDOWN_LINK_RE = re.compile(
+    r"(?<!\!)\[([^\]]+)\]\(([^)\s]+(?:\s+§[^)]*)?)(?:\s+\"[^\"]*\")?\)"
+)
 
 
 def read(path: Path) -> str:

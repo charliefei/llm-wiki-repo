@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "topic": "flash-attention",
+  "generated_at": "2026-06-10",
+  "sources": [
+    {
+      "id": "00-dao-2022-flashattention-v1",
+      "type": "primary-paper",
+      "title": "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness",
+      "file": "raw/00-dao-2022-flashattention-v1.md",
+      "url": "https://arxiv.org/abs/2205.14135",
+      "arxiv_id": "2205.14135",
+      "authors": ["Tri Dao", "Daniel Y. Fu", "Stefano Ermon", "Atri Rudra", "Christopher Re"],
+      "venue": "NeurIPS 2022",
+      "ingestion_date": "2026-06-10",
+      "claims_extracted": 9,
+      "notes": "Single canonical source for v1 claims. v2/v3 numbers in the source are flagged as low-confidence and must be verified against the original v2/v3 papers before being promoted into the wiki."
+    }
+  ],
+  "stats": {
+    "total_sources": 1,
+    "primary_sources": 1,
+    "implementations": 0,
+    "secondary_sources": 0,
+    "refuted_claims_logged": 0
+  }
+}

@@ -10,12 +10,41 @@
       "obsidian_vault": true,
       "created": "2026-06-10",
       "owner": "charlie",
-      "tags": ["karpathy", "llm", "knowledge-management", "rag", "obsidian", "agent"],
+      "tags": [
+        "karpathy",
+        "llm",
+        "knowledge-management",
+        "rag",
+        "obsidian",
+        "agent"
+      ],
       "stats": {
         "raw_sources": 20,
         "wiki_pages": 7,
         "verified_claims": 22,
         "refuted_claims": 3
+      }
+    },
+    {
+      "slug": "flash-attention",
+      "title": "FlashAttention Algorithm and Evolution",
+      "thesis": "What is the FlashAttention algorithm, how does it achieve better GPU efficiency than standard attention, what has changed across v1 to v3, and what do the reported speedups actually mean in practice?",
+      "status": "active",
+      "obsidian_vault": true,
+      "created": "2026-06-10",
+      "owner": "charlie",
+      "tags": [
+        "flash-attention",
+        "gpu",
+        "transformer",
+        "kernel-optimization",
+        "cuda"
+      ],
+      "stats": {
+        "raw_sources": 0,
+        "wiki_pages": 0,
+        "verified_claims": 0,
+        "refuted_claims": 0
       }
     }
   ]
