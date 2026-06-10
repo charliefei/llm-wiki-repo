@@ -30,9 +30,11 @@ FlashAttention reduces the **constant factor** on HBM traffic, not the
 `O(N^2)` scaling. Doubling sequence length still quadruples the IO. For
 context windows past ~1M tokens the wall becomes the binding constraint
 and other techniques (sparse attention, linear attention, ring attention)
-are layered on top. [source: this wiki's synthesis, derived from
-raw/00-dao-2022-flashattention-v1.md §3.2 — no independent third-party
-source yet]
+are layered on top. [source: raw/00-dao-2022-flashattention-v1.md §3.2]
+
+> **Known gap (2026-06-10):** The synthesis above (1M-token wall, the
+> list of layered techniques) is this wiki's extrapolation; no
+> independent third-party source has been ingested yet to back it.
 
 ## See also
 

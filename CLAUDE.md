@@ -1,1 +1,12 @@
 @AGENTS.md
+
+## Quick reminders for Claude sessions
+
+The full operating spec is in [AGENTS.md](AGENTS.md). These are the patterns Claude is most likely to get wrong on this self-dogfooding wiki repo:
+
+- **Lint baseline is a floor, not a target.** Clean-repo lint is `0 errors, 8 warnings, 0 info`. The 8 warnings are documented expected; do not "fix" them. New warnings *on top of* the baseline are real regressions — fix them in the wiki, do not silence the lint.
+- **Never write `[source: this wiki, ...]`.** The linter rejects self-referential citation forms. For "this is a known gap" or "this is a synthesis", use a `> **Known gap (YYYY-MM-DD):** ...` blockquote. (Pattern that produced 4 lint regressions fixed 2026-06-10.)
+- **Inbox must contain `.placeholder`.** The `wiki-init/SKILL.md` template creates `inbox/.placeholder`; a topic with empty/missing `inbox/` is incomplete. `python` (not `python3`) is the interpreter; forward slashes work in this bash shell.
+- **Inventory is one file.** Only `inventory/source-manifest.json` is implemented across the repo. References to `inventory/page-graph.json` or `inventory/claim-index.json` are aspirational — don't try to write them.
+- **`wikis.json` stats are hand-maintained.** The `stats` field is not auto-synced with the wiki/. Update it manually when adding raw sources or wiki pages, or it will drift (this happened in the `flash-attention` topic before 2026-06-10).
+- **Self-dogfooding repo.** This repo is itself a worked example of the LLM Wiki paradigm (`topics/llm-wiki-paradigm/`). When uncertain about a rule, read AGENTS.md, run `python scripts/lint.py`, or check `topics/llm-wiki-paradigm/wiki/_index.md` for a worked answer.

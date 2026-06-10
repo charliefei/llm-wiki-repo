@@ -41,9 +41,9 @@
         "cuda"
       ],
       "stats": {
-        "raw_sources": 0,
-        "wiki_pages": 0,
-        "verified_claims": 0,
+        "raw_sources": 1,
+        "wiki_pages": 6,
+        "verified_claims": 9,
         "refuted_claims": 0
       }
     }

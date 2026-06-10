@@ -22,22 +22,25 @@ raw/00-dao-2022-flashattention-v1.md §4]
 
 These numbers are from the v1 paper itself. Independent reproductions and
 broader workload coverage are tracked in [[evolution]] once a second raw
-source is ingested. [source: this wiki, no independent third-party source
-yet]
+source is ingested.
+
+> **Known gap (2026-06-10):** No independent third-party reproduction has
+> been ingested into the wiki yet. All speedup numbers above are
+> paper-reported.
 
 ## Known gaps
 
-- **Hardware not specified in the ingested source.** The v1 paper's
-  speedup numbers were measured on a specific GPU generation (Ampere, per
-  the [[limitations]] page), but the exact model and count of GPUs are
-  not in the notes file that was ingested. The numbers should not be
-  cited as "A100" / "H100" specific until the v1 paper itself is
-  re-ingested with the experimental-setup section. [source: this wiki,
-  flagged gap; raw/00-dao-2022-flashattention-v1.md §4 has no
-  hardware line]
-- **Sequence lengths not specified.** The "long-range arena" numbers are
-  for 1k-4k tokens but the training numbers (GPT-2 3.2x) don't say what
-  context length was used. [source: this wiki, flagged gap]
+> **Hardware not specified in the ingested source.** The v1 paper's
+> speedup numbers were measured on a specific GPU generation (Ampere, per
+> the [[limitations]] page), but the exact model and count of GPUs are
+> not in the notes file that was ingested. The numbers should not be
+> cited as "A100" / "H100" specific until the v1 paper itself is
+> re-ingested with the experimental-setup section. *Flagged gap;
+> `raw/00-dao-2022-flashattention-v1.md` §4 has no hardware line.*
+
+> **Sequence lengths not specified.** The "long-range arena" numbers are
+> for 1k-4k tokens but the training numbers (GPT-2 3.2x) don't say what
+> context length was used. *Flagged gap.*
 
 ## See also
 
