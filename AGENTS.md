@@ -125,7 +125,7 @@ Requires Python 3.8+ — stdlib only, no `pip install` needed. On Windows the in
 
 ## Operational gotchas
 
-- **Clean-repo lint baseline is `0 errors, 8 warnings, 0 info`.** All 8 are `ODD_CITATION` on informal commentary wrapped in `[source: …]` brackets (e.g. `[source: project READMEs, surveyed 2026-06-10]`). They are **expected and acceptable** — do not "fix" by deleting the commentary. Only address new warnings *on top of* that baseline.
+- **Clean-repo lint baseline is `0 errors, 8 warnings, 0 info`.** All 8 are `ODD_CITATION` on informal commentary wrapped in `[source: …]` brackets (e.g. `[source: project READMEs, surveyed 2026-06-10]`) inside the `llm-wiki-paradigm` topic. They are **expected and acceptable** — do not "fix" by deleting the commentary. Two additional structural checks are wired into the linter and should NOT fire on a clean repo: `PLACEHOLDER_MISSING` (ERROR — every topic's `inbox/.placeholder` must exist) and `HUB_STATS_DRIFT` (WARNING — `wikis.json` per-topic `stats.raw_sources` / `stats.wiki_pages` must match the actual `.md` count in `raw/` and `wiki/`). Either firing = real regression.
 - **`raw/` is read-only after ingestion.** Corrections, annotations, and counter-arguments belong in `wiki/`, never in `raw/`. Re-ingesting a corrected source is fine; in-place edits are not.
 - **`wikis.json` and `topics/` must stay in sync.** A `topics/<slug>/` without a registry entry triggers `UNREGISTERED_TOPIC`; the reverse triggers `REGISTERED_BUT_MISSING` (an *error*).
 - **`inbox/` files older than 7 days trigger `INBOX_STALE`.** Process via `wiki-ingest` or delete them; `inbox/` is not for parking work.
