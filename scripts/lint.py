@@ -407,6 +407,70 @@ def lint_inbox(topic_dir: Path, repo_root: Path, result: LintResult) -> None:
             ))
 
 
+def lint_placeholder(topic_dir: Path, repo_root: Path, result: LintResult) -> None:
+    """Verify that topics/<slug>/inbox/.placeholder exists.
+
+    The .placeholder file is created by wiki-init's SKILL.md template and
+    is structurally required by the LLM Wiki paradigm: a topic without
+    an inbox seed isn't really a topic. CLAUDE.md codifies this.
+    """
+    rel_topic = relative_to_repo(topic_dir, repo_root)
+    placeholder = topic_dir / "inbox" / ".placeholder"
+    if not placeholder.exists():
+        result.add(Issue(
+            "error", f"{rel_topic}/inbox/.placeholder", None,
+            "PLACEHOLDER_MISSING",
+            "topic inbox is missing the required .placeholder seed",
+        ))
+
+
+def lint_hub_stats(repo_root: Path, topics_root: Path, result: LintResult) -> None:
+    """Verify that wikis.json stats match the on-disk raw/ and wiki/ counts.
+
+    The per-topic stats object in wikis.json is hand-maintained and known
+    to drift (see CLAUDE.md). We compare raw_sources and wiki_pages only;
+    verified_claims / refuted_claims are not derivable from the filesystem
+    alone and remain manual signals.
+    """
+    wikis_json = repo_root / "wikis.json"
+    if not wikis_json.exists():
+        return  # MISSING_HUB_REGISTRY already emitted elsewhere
+    try:
+        data = json.loads(read(wikis_json))
+    except json.JSONDecodeError:
+        return  # BAD_HUB_REGISTRY already emitted elsewhere
+
+    for w in data.get("wikis", []):
+        slug = w.get("slug")
+        if not slug:
+            continue
+        topic_dir = topics_root / slug
+        if not topic_dir.is_dir():
+            continue  # REGISTERED_BUT_MISSING already emitted elsewhere
+        stats = w.get("stats") or {}
+
+        raw_dir = topic_dir / "raw"
+        wiki_dir = topic_dir / "wiki"
+        actual_raw = len([p for p in raw_dir.glob("*.md")]) if raw_dir.is_dir() else 0
+        actual_wiki = len([p for p in wiki_dir.glob("*.md")]) if wiki_dir.is_dir() else 0
+
+        declared_raw = stats.get("raw_sources")
+        declared_wiki = stats.get("wiki_pages")
+
+        if declared_raw is not None and declared_raw != actual_raw:
+            result.add(Issue(
+                "warning", "wikis.json", None,
+                "HUB_STATS_DRIFT",
+                f"wikis.json:{slug}.stats.raw_sources={declared_raw} but topics/{slug}/raw/ has {actual_raw} .md file(s)",
+            ))
+        if declared_wiki is not None and declared_wiki != actual_wiki:
+            result.add(Issue(
+                "warning", "wikis.json", None,
+                "HUB_STATS_DRIFT",
+                f"wikis.json:{slug}.stats.wiki_pages={declared_wiki} but topics/{slug}/wiki/ has {actual_wiki} .md file(s)",
+            ))
+
+
 def lint_wikis_json(repo_root: Path, topics_root: Path, result: LintResult) -> None:
     """Check that wikis.json matches the on-disk topic tree."""
     wikis_json = repo_root / "wikis.json"
@@ -472,14 +536,17 @@ def lint_path(target: Path, repo_root: Path, result: LintResult) -> None:
     if target.is_dir() and topic_slug_from_path(target, topics_root):
         lint_topic_wiki(target, repo_root, result)
         lint_inbox(target, repo_root, result)
+        lint_placeholder(target, repo_root, result)
         return
 
     # Case 3: the repo root or topics/ — lint everything
     if target in (repo_root.resolve(), topics_root.resolve()):
         lint_wikis_json(repo_root, topics_root, result)
+        lint_hub_stats(repo_root, topics_root, result)
         for topic_dir in sorted([p for p in topics_root.iterdir() if p.is_dir()]):
             lint_topic_wiki(topic_dir, repo_root, result)
             lint_inbox(topic_dir, repo_root, result)
+            lint_placeholder(topic_dir, repo_root, result)
         return
 
     result.add(Issue(

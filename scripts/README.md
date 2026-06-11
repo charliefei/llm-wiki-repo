@@ -18,12 +18,14 @@ Implements the health audit that [Karpathy's Gist](https://gist.github.com/karpa
 | **error** | `REGISTERED_BUT_MISSING` | `wikis.json` lists a topic that doesn't exist |
 | **error** | `NO_TOPICS_DIR` | No `topics/` directory |
 | **error** | `BAD_MANIFEST` | `source-manifest.json` is invalid JSON |
+| **error** | `PLACEHOLDER_MISSING` | A topic is missing the required `inbox/.placeholder` seed |
 | **warning** | `UNMANIFESTED_SOURCE` | A `raw/` file is cited but not in `source-manifest.json` |
 | **warning** | `ODD_CITATION` | A citation isn't a `raw/<file>` or URL |
 | **warning** | `BROKEN_LINK` | A relative markdown link doesn't resolve |
 | **warning** | `ORPHAN_PAGE` | A wiki page has no inbound `[[wikilink]]` |
 | **warning** | `INBOX_STALE` | A file in `inbox/` is >7 days old |
 | **warning** | `UNREGISTERED_TOPIC` | A `topics/<slug>/` exists but isn't in `wikis.json` |
+| **warning** | `HUB_STATS_DRIFT` | `wikis.json` `stats.raw_sources` / `stats.wiki_pages` don't match the on-disk counts |
 | **info** | `STALE_PAGE` | A wiki page hasn't been modified in >180 days |
 | **info** | `INDEX_MISSING_PAGE` | `_index.md` doesn't mention a wiki page |
 
