@@ -12,6 +12,7 @@
 | [[empirical-evidence]] | What does the preregistered study say about Wiki vs RAG? |
 | [[criticisms]] | Where does the paradigm fail or get criticised? |
 | [[future-directions]] | What are the open questions and likely trajectories? |
+| [[conformance-audit]] | How well does this repo actually conform to Karpathy's paradigm? |
 
 ## TL;DR (90 seconds)
 
@@ -39,7 +40,7 @@ The shift: **knowledge is compiled once and kept fresh, instead of being re-deri
 ## Status
 
 - **22 verified claims** / **3 refuted claims** / **17 used in this wiki**
-- Last lint: not yet run — see `scripts/lint.py`
+- Last lint: 2026-06-11 — 0 errors, 8 warnings, 0 info (all warnings are ODD_CITATION on project-accepted informal commentary; see CLAUDE.md)
 - Confidence: high on origin and implementations; medium on empirical generalisability; speculative on future directions
 
 ## How this wiki was compiled

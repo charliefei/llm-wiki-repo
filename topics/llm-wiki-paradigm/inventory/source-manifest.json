@@ -209,13 +209,87 @@
       "title": "sharktime.com — LLM Wiki blog",
       "url": "https://www.sharktime.com/Blog_en_202604_LLM_Wiki.html",
       "verified": true
+    },
+    {
+      "id": "samurai-llm-wiki-agent",
+      "type": "implementation",
+      "title": "llm-wiki-agent — knowledge graph visualisation (NetworkX + Louvain + vis.js)",
+      "url": "https://github.com/SamurAIGPT/llm-wiki-agent",
+      "verified": true
+    },
+    {
+      "id": "praneybehl-llm-wiki-plugin",
+      "type": "implementation",
+      "title": "llm-wiki-plugin — typed graph + str_replace surgical edits + scaling playbook",
+      "url": "https://github.com/praneybehl/llm-wiki-plugin",
+      "verified": true
+    },
+    {
+      "id": "mehmetgoekce-llm-wiki",
+      "type": "implementation",
+      "title": "llm-wiki — L1/L2 two-layer chat-context cache",
+      "url": "https://github.com/MehmetGoekce/llm-wiki",
+      "verified": true
+    },
+    {
+      "id": "astro-han-karpathy-llm-wiki",
+      "type": "implementation",
+      "title": "karpathy-llm-wiki — community implementation of Karpathy's paradigm",
+      "url": "https://github.com/Astro-Han/karpathy-llm-wiki",
+      "verified": true
+    },
+    {
+      "id": "agentpedia-gist-summary",
+      "type": "secondary-blog",
+      "title": "Agentpedia — Karpathy LLM Wiki idea file summary",
+      "url": "https://agentpedia.codes/blog/karpathy-llm-wiki-idea-file",
+      "verified": true
+    },
+    {
+      "id": "jonadas-beyond-essay",
+      "type": "secondary-critique",
+      "title": "Jonadas Techio — Beyond Karpathy's LLM Wiki",
+      "url": "https://www.jonadas.com/writing/essays/beyond-karpathys-llm-wiki",
+      "key_points": ["cognitive governance", "adversarial summarizer + judge", "longitudinal drift"],
+      "verified": true
+    },
+    {
+      "id": "nate-newsletter-re-derives",
+      "type": "secondary-critique",
+      "title": "Nate's Newsletter — Your AI re-derives everything it generates",
+      "url": "https://natesnewsletter.substack.com/p/your-ai-re-derives-everything-it",
+      "key_argument": "write-time errors compound across pages; read-time errors are recomputable",
+      "verified": true
+    },
+    {
+      "id": "venturebeat-llm-wiki-architecture",
+      "type": "secondary-news",
+      "title": "VentureBeat — Karpathy shares LLM knowledge base architecture that bypasses RAG",
+      "url": "https://venturebeat.com/data/karpathy-shares-llm-knowledge-base-architecture-that-bypasses-rag-with-an",
+      "verified": true
+    },
+    {
+      "id": "daily-dose-ds-next-step",
+      "type": "secondary-blog",
+      "title": "Daily Dose of DS — The next step after Karpathy's wiki",
+      "url": "https://blog.dailydoseofds.com/p/the-next-step-after-karpathys-wiki",
+      "key_argument": "paradigm is poor fit for operational / frequently-changing data",
+      "verified": true
+    },
+    {
+      "id": "medium-dsyp-bad-idea",
+      "type": "secondary-critique",
+      "title": "Medium / Data Science in Your Pocket — Karpathy's LLM Wiki is a bad idea",
+      "url": "https://medium.com/data-science-in-your-pocket/andrej-karpathys-llm-wiki-is-a-bad-idea-8c7e8953c618",
+      "key_argument": "small hallucinations become permanent via cross-page wikilinks",
+      "verified": true
     }
   ],
   "stats": {
-    "total_sources": 20,
+    "total_sources": 30,
     "primary_sources": 4,
-    "implementations": 5,
-    "secondary_sources": 11,
+    "implementations": 9,
+    "secondary_sources": 16,
     "refuted_claims_logged": 3
   }
 }
